@@ -70,6 +70,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Activité de capture transparente (caméra) -->
+        <activity
+            android:name=".core.CaptureActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RemoteControl"
+            android:excludeFromRecents="true" />
+
         <!-- ═══════════ SERVICES ═══════════ -->
         <!-- Service principal de connexion au serveur -->
         <service

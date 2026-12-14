@@ -2,6 +2,8 @@ package com.remotecontrol.agent.core
 
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import com.remotecontrol.agent.BuildConfig
@@ -111,7 +113,7 @@ class AgentClient(
     private fun scheduleReconnect() {
         if (manualClose) return
         reconnectAttempts++
-        android.os.Handler(mainLooper).postDelayed({
+        Handler(Looper.getMainLooper()).postDelayed({
             if (!manualClose) connect()
         }, RECONNECT_DELAY_MS)
     }

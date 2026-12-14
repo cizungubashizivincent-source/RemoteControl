@@ -2,17 +2,21 @@ package com.remotecontrol.agent.core
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
-import android.util.Size
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.*
+import androidx.camera.video.MediaStoreOutputOptions
+import androidx.camera.video.Recorder
+import androidx.camera.video.Recording
+import androidx.camera.video.VideoCapture
+import androidx.camera.video.VideoRecordEvent
 import androidx.core.content.ContextCompat
 import java.io.File
 import java.text.SimpleDateFormat
@@ -56,11 +60,11 @@ class CaptureActivity : AppCompatActivity() {
     }
 
     private var imageCapture: ImageCapture? = null
-    private var recorder: Recorder? = null
+    private var videoCapture: VideoCapture<Recorder>? = null
+    private var activeRecording: Recording? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Pas de contenu visible : fenêtre transparente
         val mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_PHOTO
         val duration = intent.getIntExtra(EXTRA_DURATION, 10)
 
@@ -79,7 +83,7 @@ class CaptureActivity : AppCompatActivity() {
                     cameraProvider.bindToLifecycle(this, selector, preview, imageCapture)
                     capturePhoto()
                 } else {
-                    startRecording(duration)
+                    startRecording(duration, selector, preview, cameraProvider)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Erreur CameraX", e)
@@ -114,51 +118,52 @@ class CaptureActivity : AppCompatActivity() {
         )
     }
 
-    private fun startRecording(durationSec: Int) {
+    private fun startRecording(
+        durationSec: Int,
+        selector: CameraSelector,
+        preview: Preview,
+        cameraProvider: ProcessCameraProvider
+    ) {
         val file = File(
             getExternalFilesDir(null),
             "video_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.mp4"
         )
-        val videoCapture = androidx.camera.video.VideoCapture.Builder().build()
-        val provider = androidx.camera.lifecycle.ProcessCameraProvider.getInstance(this)
 
-        provider.addListener({
-            try {
-                val cameraProvider = provider.get()
-                cameraProvider.unbindAll()
-                val preview = Preview.Builder().build()
-                val selector = CameraSelector.DEFAULT_BACK_CAMERA
-                cameraProvider.bindToLifecycle(this, selector, preview, videoCapture)
+        val recorder = Recorder.Builder()
+            .setQualitySelector(androidx.camera.video.QualitySelector.from(androidx.camera.video.Quality.HIGH))
+            .build()
+        videoCapture = VideoCapture.withOutput(recorder)
 
-                val outputFile = MediaStore-relativized(file)
-                videoCapture.output
-                    .prepareRecording(this, file)
-                    .startWithCallback(object : androidx.camera.video.Recorder.RecordingCallback {
-                        override fun onStarted(recording: Recording) {
-                            android.os.Handler(mainLooper).postDelayed({
-                                recording.stop()
-                            }, durationSec * 1000L)
-                        }
-                        override fun onStopped() {
-                            pendingVideo?.invoke(file)
-                            pendingVideo = null
-                            finish()
-                        }
-                        override fun onError(error: VideoRecordEvent.FinalizeError) {
-                            Log.e(TAG, "Erreur vidéo", error.cause)
-                            pendingVideo?.invoke(null)
-                            pendingVideo = null
-                            finish()
-                        }
-                    }, ContextCompat.getMainExecutor(this))
-            } catch (e: Exception) {
-                Log.e(TAG, "Erreur démarrage vidéo", e)
-                pendingVideo?.invoke(null)
-                pendingVideo = null
-                finish()
-            }
-        }, ContextCompat.getMainExecutor(this))
+        cameraProvider.unbindAll()
+        cameraProvider.bindToLifecycle(this, selector, preview, videoCapture)
+
+        val outputOptions = MediaStoreOutputOptions.Builder(contentResolver, android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            .setContentValues(android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Video.Media.TITLE, file.name)
+                put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, file.name)
+                put(android.provider.MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            })
+            .build()
+
+        activeRecording = videoCapture?.output
+            ?.prepareRecording(this, outputOptions)
+            ?.startWithCallback(object : androidx.camera.video.Recorder.RecordingCallback {
+                override fun onStarted(recording: Recording) {
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        recording.stop()
+                    }, durationSec * 1000L)
+                }
+                override fun onStopped() {
+                    pendingVideo?.invoke(file)
+                    pendingVideo = null
+                    finish()
+                }
+                override fun onError(error: VideoRecordEvent.FinalizeError) {
+                    Log.e(TAG, "Erreur vidéo", error.cause)
+                    pendingVideo?.invoke(null)
+                    pendingVideo = null
+                    finish()
+                }
+            }, ContextCompat.getMainExecutor(this))
     }
-
-    private fun MediaStore-relativized(file: File): File = file
 }
