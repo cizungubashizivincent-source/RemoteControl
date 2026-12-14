@@ -159,7 +159,7 @@ class CaptureActivity : AppCompatActivity() {
                         if (!event.hasError()) {
                             pendingVideo?.invoke(file)
                         } else {
-                            Log.e(TAG, "Erreur vidéo", event.error)
+                            Log.e(TAG, "Erreur vidéo: ${event.error}")
                             pendingVideo?.invoke(null)
                         }
                         pendingVideo = null
