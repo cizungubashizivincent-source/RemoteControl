@@ -130,7 +130,7 @@ class CaptureActivity : AppCompatActivity() {
         )
 
         val recorder = Recorder.Builder()
-            .setQualitySelector(androidx.camera.video.QualitySelector.from(androidx.camera.video.Quality.HIGH))
+            .setQualitySelector(androidx.camera.video.QualitySelector.from(androidx.camera.video.Quality.HIGHEST))
             .build()
         videoCapture = VideoCapture.withOutput(recorder)
 
@@ -147,22 +147,26 @@ class CaptureActivity : AppCompatActivity() {
 
         activeRecording = videoCapture?.output
             ?.prepareRecording(this, outputOptions)
-            ?.startWithCallback(object : androidx.camera.video.Recorder.RecordingCallback {
-                override fun onStarted(recording: Recording) {
-                    Handler(Looper.getMainLooper()).postDelayed({
-                        recording.stop()
-                    }, durationSec * 1000L)
-                }
-                override fun onStopped() {
-                    pendingVideo?.invoke(file)
-                    pendingVideo = null
-                    finish()
-                }
-                override fun onError(error: VideoRecordEvent.FinalizeError) {
-                    Log.e(TAG, "Erreur vidéo", error.cause)
-                    pendingVideo?.invoke(null)
-                    pendingVideo = null
-                    finish()
+            ?.startWithCallback(object : VideoRecordEvent.Listener {
+                override fun onEvent(event: VideoRecordEvent) {
+                    when (event) {
+                        is VideoRecordEvent.Start -> {
+                            Handler(Looper.getMainLooper()).postDelayed({
+                                activeRecording?.stop()
+                            }, durationSec * 1000L)
+                        }
+                        is VideoRecordEvent.Finalize -> {
+                            if (event.hasErrors()) {
+                                Log.e(TAG, "Erreur vidéo", event.error)
+                                pendingVideo?.invoke(null)
+                            } else {
+                                pendingVideo?.invoke(file)
+                            }
+                            pendingVideo = null
+                            finish()
+                        }
+                        else -> {}
+                    }
                 }
             }, ContextCompat.getMainExecutor(this))
     }
