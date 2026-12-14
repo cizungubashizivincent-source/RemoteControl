@@ -137,37 +137,36 @@ class CaptureActivity : AppCompatActivity() {
         cameraProvider.unbindAll()
         cameraProvider.bindToLifecycle(this, selector, preview, videoCapture)
 
-        val outputOptions = MediaStoreOutputOptions.Builder(contentResolver, android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
-            .setContentValues(android.content.ContentValues().apply {
-                put(android.provider.MediaStore.Video.Media.TITLE, file.name)
-                put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, file.name)
-                put(android.provider.MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            })
-            .build()
+        val contentValues = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, file.name)
+            put(android.provider.MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+        }
+        val outputOptions = MediaStoreOutputOptions.Builder(
+            contentResolver,
+            android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        ).setContentValues(contentValues).build()
 
         activeRecording = videoCapture?.output
             ?.prepareRecording(this, outputOptions)
-            ?.startWithCallback(object : VideoRecordEvent.Listener {
-                override fun onEvent(event: VideoRecordEvent) {
-                    when (event) {
-                        is VideoRecordEvent.Start -> {
-                            Handler(Looper.getMainLooper()).postDelayed({
-                                activeRecording?.stop()
-                            }, durationSec * 1000L)
-                        }
-                        is VideoRecordEvent.Finalize -> {
-                            if (event.hasErrors()) {
-                                Log.e(TAG, "Erreur vidéo", event.error)
-                                pendingVideo?.invoke(null)
-                            } else {
-                                pendingVideo?.invoke(file)
-                            }
-                            pendingVideo = null
-                            finish()
-                        }
-                        else -> {}
+            ?.start(ContextCompat.getMainExecutor(this)) { event ->
+                when (event) {
+                    is VideoRecordEvent.Start -> {
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            activeRecording?.stop()
+                        }, durationSec * 1000L)
                     }
+                    is VideoRecordEvent.Finalize -> {
+                        if (!event.hasError()) {
+                            pendingVideo?.invoke(file)
+                        } else {
+                            Log.e(TAG, "Erreur vidéo", event.error)
+                            pendingVideo?.invoke(null)
+                        }
+                        pendingVideo = null
+                        finish()
+                    }
+                    else -> {}
                 }
-            }, ContextCompat.getMainExecutor(this))
+            }
     }
 }
