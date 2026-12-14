@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.RemoteControl" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#238636</item>
+        <item name="colorPrimaryVariant">#1f6feb</item>
+        <item name="android:statusBarColor">#0d1117</item>
+    </style>
+</resources>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#0d1117">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🎯 Remote Control"
+        android:textSize="28sp"
+        android:textColor="#e6edf3"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Agent de contrôle à distance"
+        android:textSize="14sp"
+        android:textColor="#8b949e"
+        android:layout_marginBottom="32dp" />
+
+    <EditText
+        android:id="@+id/etServer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="IP du serveur (ex: 192.168.1.100)"
+        android:textColor="#e6edf3"
+        android:textColorHint="#8b949e"
+        android:inputType="text"
+        android:backgroundTint="#238636"
+        android:layout_marginBottom="12dp" />
+
+    <EditText
+        android:id="@+id/etPort"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Port (ex: 3000)"
+        android:textColor="#e6edf3"
+        android:textColorHint="#8b949e"
+        android:inputType="number"
+        android:backgroundTint="#238636"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/btnStart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="▶ Démarrer l'agent"
+        android:backgroundTint="#238636"
+        android:textColor="#ffffff"
+        android:padding="16dp" />
+
+</LinearLayout>
