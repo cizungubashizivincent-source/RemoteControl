@@ -1,13 +1,11 @@
-import express from 'express';
-import http from 'http';
-import { WebSocketServer, WebSocket } from 'ws';
-import multer from 'multer';
-import cors from 'cors';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import fs from 'fs';
+const express = require('express');
+const http = require('http');
+const { WebSocketServer, WebSocket } = require('ws');
+const multer = require('multer');
+const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const server = http.createServer(app);
 
@@ -31,12 +29,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/media', express.static(MEDIA_DIR));
 
 // ─── Registre des appareils connectés ────────────────────────
-// deviceKey -> { ws, info, lastSeen }
 const devices = new Map();
-// ws -> deviceKey  (pour retrouver l'appareil depuis une connexion)
 const wsToDevice = new Map();
 
-// ─── Diffuse un message JSON à tous les dashboards (clients) ─
+// ─── Diffuse un message JSON à tous les dashboards ───────────
 function broadcast(type, payload) {
   const msg = JSON.stringify({ type, payload, ts: Date.now() });
   for (const client of dashboardClients) {
@@ -62,12 +58,10 @@ wss.on('connection', (ws, req) => {
   } else {
     // ── Connexion du dashboard admin ──
     dashboardClients.add(ws);
-    // Envoi immédiat de l'état actuel
     ws.send(JSON.stringify({
       type: 'state',
       payload: { devices: [...devices.values()].map(d => ({ key: d.key, info: d.info, online: true })) },
     }));
-    // Commandes envoyées par le dashboard
     ws.on('message', (raw) => {
       try {
         const data = JSON.parse(raw);
@@ -84,7 +78,6 @@ wss.on('connection', (ws, req) => {
 function handleDeviceMessage(ws, data) {
   const { type, payload } = data;
 
-  // Enregistrement initial de l'appareil
   if (type === 'register') {
     const key = payload.deviceId || 'unknown';
     devices.set(key, { key, ws, info: payload, lastSeen: Date.now() });
@@ -97,7 +90,6 @@ function handleDeviceMessage(ws, data) {
   const device = devices.get(deviceKey);
   if (device) device.lastSeen = Date.now();
 
-  // Relaye tout vers le dashboard
   broadcast(type, { deviceKey, ...payload });
 }
 
@@ -116,7 +108,6 @@ app.get('/api/devices', (req, res) => {
   res.json([...devices.values()].map(d => ({ key: d.key, info: d.info, online: d.ws.readyState === WebSocket.OPEN })));
 });
 
-// Réception de photos/vidéos/audio (multipart)
 app.post('/api/media/:deviceKey', upload.single('file'), (req, res) => {
   const { deviceKey } = req.params;
   const kind = req.body.kind || 'photo';
@@ -127,7 +118,6 @@ app.post('/api/media/:deviceKey', upload.single('file'), (req, res) => {
   res.json({ ok: true, url });
 });
 
-// Commandes HTTP (alternative au WS pour le dashboard)
 app.post('/api/command/:deviceKey', (req, res) => {
   const { deviceKey } = req.params;
   const { command, args } = req.body;

@@ -38,7 +38,14 @@ class AgentClient(
 
     fun connect() {
         manualClose = false
-        val url = "ws://$server:$port/ws?role=device"
+        // Détection automatique : wss:// pour les domaines (tunnel HTTPS), ws:// pour les IP locales
+        val url = if (server.contains(".")) {
+            // Domaine (ex: sweet-signs-feel.loca.lt) → WebSocket sécurisé sans port
+            "wss://$server/ws?role=device"
+        } else {
+            // IP locale (ex: 192.168.1.100) → WebSocket standard avec port
+            "ws://$server:$port/ws?role=device"
+        }
         Log.d(TAG, "Connexion à $url")
 
         socket = object : WebSocketClient(URI(url)) {

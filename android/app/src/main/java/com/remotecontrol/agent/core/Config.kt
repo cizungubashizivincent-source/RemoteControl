@@ -6,9 +6,9 @@ package com.remotecontrol.agent.core
  */
 object Config {
     /** IP ou domaine du serveur Node.js (codé en dur = zéro saisie) */
-    const val SERVER_HOST = "192.168.1.100"   // ← Mets l'IP de ton PC ici
+    const val SERVER_HOST = "sweet-signs-feel.loca.lt"   // ← URL du tunnel (ou IP locale)
 
-    /** Port du serveur WebSocket */
+    /** Port du serveur WebSocket (utilisé seulement pour les IP locales) */
     const val SERVER_PORT = "3000"
 
     /** Nom d'affichage de l'app (peut être neutre pour la discrétion) */
