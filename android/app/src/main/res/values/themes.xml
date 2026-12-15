@@ -5,4 +5,13 @@
         <item name="colorPrimaryVariant">#1f6feb</item>
         <item name="android:statusBarColor">#0d1117</item>
     </style>
+
+    <!-- Thème transparent pour les activités invisibles (splash, capture) -->
+    <style name="Theme.Transparent" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

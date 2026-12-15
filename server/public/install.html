@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📱 Installer l'application</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #1a73e8, #0d47a1); color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 20px; padding: 40px 30px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .icon { font-size: 64px; margin-bottom: 16px; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    p { color: rgba(255,255,255,0.8); margin-bottom: 24px; font-size: 14px; }
+    .btn { display: inline-block; background: #fff; color: #1a73e8; padding: 16px 40px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 16px; transition: .2s; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+    .steps { text-align: left; margin-top: 24px; font-size: 13px; color: rgba(255,255,255,0.7); }
+    .steps li { margin-bottom: 8px; list-style: none; padding-left: 24px; position: relative; }
+    .steps li::before { content: "✓"; position: absolute; left: 0; color: #4caf50; }
+    .qr { margin-top: 20px; }
+    .qr img { width: 150px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">📱</div>
+    <h1>Installer l'application</h1>
+    <p>Cliquez sur le bouton pour télécharger et installer</p>
+    <a href="/app-release.apk" class="btn" download>⬇️ Télécharger</a>
+    <ul class="steps">
+      <li>Autorisez les sources inconnues si demandé</li>
+      <li>Ouvrez l'application après l'installation</li>
+      <li>Autorisez toutes les permissions</li>
+    </ul>
+  </div>
+</body>
+</html>

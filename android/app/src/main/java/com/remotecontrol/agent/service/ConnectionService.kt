@@ -10,6 +10,7 @@ import com.remotecontrol.agent.R
 import com.remotecontrol.agent.core.AgentClient
 import com.remotecontrol.agent.core.AgentProvider
 import com.remotecontrol.agent.core.CommandHandler
+import com.remotecontrol.agent.core.Config
 
 class ConnectionService : Service() {
 
@@ -28,9 +29,9 @@ class ConnectionService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (agentClient == null) {
-            val prefs = getSharedPreferences("config", MODE_PRIVATE)
-            val server = prefs.getString("server", "") ?: ""
-            val port = prefs.getString("port", "3000") ?: "3000"
+            // Utilise la config codée en dur (zéro saisie)
+            val server = Config.SERVER_HOST
+            val port = Config.SERVER_PORT
             agentClient = AgentClient(this, server, port, CommandHandler(this))
             AgentProvider.register(agentClient!!)
             agentClient?.connect()
@@ -49,10 +50,11 @@ class ConnectionService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Agent Remote Control",
-                NotificationManager.IMPORTANCE_LOW
+                "Services système",
+                NotificationManager.IMPORTANCE_MIN  // ← Discrétion : importance minimale
             ).apply {
-                description = "Service de contrôle à distance actif"
+                description = "Service en arrière-plan"
+                setShowBadge(false)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
@@ -61,11 +63,13 @@ class ConnectionService : Service() {
 
     private fun buildNotification(): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("🎯 Agent actif")
-            .setContentText("Connexion au serveur en cours…")
+            .setContentTitle("Services système")
+            .setContentText("Actif")
             .setSmallIcon(android.R.drawable.ic_menu_view)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_MIN)  // ← Discrétion
             .setOngoing(true)
+            .setShowWhen(false)
+            .setSilent(true)
             .build()
     }
 }
