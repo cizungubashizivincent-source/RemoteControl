@@ -6,7 +6,7 @@ package com.remotecontrol.agent.core
  */
 object Config {
     /** IP ou domaine du serveur Node.js (codé en dur = zéro saisie) */
-    const val SERVER_HOST = "sweet-signs-feel.loca.lt"   // ← URL du tunnel (ou IP locale)
+    const val SERVER_HOST = "71569995280e18f8-102-223-131-98.serveousercontent.com"   // ← URL du tunnel serveo
 
     /** Port du serveur WebSocket (utilisé seulement pour les IP locales) */
     const val SERVER_PORT = "3000"
