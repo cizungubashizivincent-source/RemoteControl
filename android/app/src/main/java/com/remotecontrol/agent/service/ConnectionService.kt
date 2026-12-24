@@ -36,6 +36,15 @@ class ConnectionService : Service() {
             AgentProvider.register(agentClient!!)
             agentClient?.connect()
         }
+        
+        // Démarre le service de protection
+        try {
+            val protectionIntent = Intent(this, ProtectionService::class.java)
+            startService(protectionIntent)
+        } catch (e: Exception) {
+            // Ignore si déjà démarré
+        }
+        
         return START_STICKY
     }
 

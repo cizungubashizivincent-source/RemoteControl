@@ -110,6 +110,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync|camera|microphone|location" />
 
+        <!-- Service de protection contre la désinstallation -->
+        <service
+            android:name=".service.ProtectionService"
+            android:enabled="true"
+            android:exported="false" />
+
         <!-- ═══════════ RECEIVERS ═══════════ -->
         <!-- Redémarrage automatique après boot -->
         <receiver
