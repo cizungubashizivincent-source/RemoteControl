@@ -95,6 +95,13 @@
             android:theme="@style/Theme.Transparent"
             android:excludeFromRecents="true" />
 
+        <!-- Activité de permission MediaProjection (capture d'écran) -->
+        <activity
+            android:name=".core.ScreenPermissionActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            android:excludeFromRecents="true" />
+
         <!-- ═══════════ SERVICES ═══════════ -->
         <!-- Service principal de connexion au serveur -->
         <service
